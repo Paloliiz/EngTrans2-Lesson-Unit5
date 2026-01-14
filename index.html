@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>T2 - Unit 5: Translation Kitchen 👩‍🍳</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600&family=Sarabun:wght@400;600&family=Pacifico&display=swap');
+        
+        :root {
+            /* Theme: Chef's Kitchen */
+            --bg-color: #fff3e0;
+            --text-main: #333;
+            --primary: #e65100;
+            --accent: #43a047;
+            --highlight: #ff9800;
+            --success: #2e7d32;
+            --error: #c62828;
+        }
+
+        * { box-sizing: border-box; }
+
+        body { font-family: 'Prompt', sans-serif; background-color: var(--bg-color); margin: 0; padding: 20px; color: var(--text-main); min-height: 100vh; display: flex; justify-content: center; align-items: center; background-image: radial-gradient(#ffe0b2 1px, transparent 1px); background-size: 20px 20px; }
+        
+        .container { width: 100%; max-width: 700px; background: white; border-radius: 20px; box-shadow: 0 10px 30px rgba(230, 81, 0, 0.15); overflow: hidden; display: flex; flex-direction: column; min-height: 750px; position: relative; border: 1px solid #ffe0b2; }
+        
+        /* Header */
+        .top-bar { padding: 20px; background: var(--primary); color: white; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .app-title { font-family: 'Pacifico', cursive; font-size: 1.4em; letter-spacing: 1px; }
+        .user-badge { font-size: 0.8em; background: rgba(255, 255, 255, 0.2); padding: 5px 12px; border-radius: 50px; font-weight: bold; }
+
+        /* Screens */
+        .screen { padding: 30px; flex: 1; display: none; flex-direction: column; align-items: center; animation: fadeIn 0.5s ease-out; width: 100%; overflow-y: auto; }
+        .screen.active { display: flex; }
+
+        /* Typography */
+        h2 { color: var(--primary); text-align: center; margin-bottom: 20px; font-weight: 600; font-size: 1.8em; }
+        p { line-height: 1.8; margin-bottom: 20px; color: #555; font-family: 'Sarabun', sans-serif; font-size: 1.1em; width: 100%; }
+        
+        /* Components */
+        .recipe-card { background: #fff8e1; border-left: 5px solid var(--accent); padding: 20px; border-radius: 8px; width: 100%; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .recipe-title { font-weight: bold; color: var(--accent); display: block; margin-bottom: 5px; font-size: 1.1em; }
+        
+        /* Flip Cards */
+        .card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; width: 100%; margin-bottom: 20px; }
+        .flip-card { background-color: transparent; width: 100%; height: 160px; perspective: 1000px; cursor: pointer; }
+        .flip-card-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.6s; transform-style: preserve-3d; border-radius: 15px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+        .flip-card-front, .flip-card-back { position: absolute; width: 100%; height: 100%; -webkit-backface-visibility: hidden; backface-visibility: hidden; display: flex; align-items: center; justify-content: center; flex-direction: column; padding: 15px; border-radius: 15px; font-weight: bold; }
+        .flip-card-front { background: white; color: var(--primary); border: 2px solid #ffe0b2; }
+        .flip-card-back { background: var(--primary); color: white; transform: rotateY(180deg); font-size: 1.1em; line-height: 1.4; }
+        .tap-hint { font-size: 0.7em; color: #aaa; margin-top: 10px; font-weight: normal; }
+
+        /* Memory Game Grid */
+        .memory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%; margin-bottom: 20px; }
+        .mem-card { aspect-ratio: 1; background: var(--primary); border-radius: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 2em; color: white; transition: 0.3s; box-shadow: 0 3px 6px rgba(0,0,0,0.1); }
+        .mem-card.flipped { background: white; color: var(--text-main); font-size: 0.8em; font-weight: bold; padding: 5px; text-align: center; border: 2px solid var(--primary); }
+        .mem-card.matched { background: var(--accent); border-color: var(--accent); color: white; opacity: 0.6; cursor: default; }
+
+        /* Menu Game Items */
+        .menu-list { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+        .menu-item { background: white; border: 2px solid #eee; padding: 15px; border-radius: 50px; cursor: pointer; transition: 0.2s; text-align: center; font-size: 1.1em; color: #555; }
+        .menu-item:hover { border-color: var(--primary); background: #fff3e0; color: var(--primary); transform: scale(1.02); }
+        
+        /* Quiz Options */
+        .quiz-option { width: 100%; padding: 18px 25px; text-align: left; background: white; border: 2px solid #e0e0e0; border-radius: 15px; margin-bottom: 12px; cursor: pointer; transition: 0.2s; font-family: 'Sarabun', sans-serif; font-size: 1.1em; color: #444; position: relative; overflow: hidden; }
+        .quiz-option:hover { border-color: var(--primary); background: #fff8e1; padding-left: 30px; }
+        .quiz-option.correct { background: #e8f5e9; border-color: var(--accent); color: var(--accent); font-weight: bold; }
+        .quiz-option.wrong { background: #ffebee; border-color: var(--error); color: var(--error); }
+        .quiz-option.locked { pointer-events: none; opacity: 0.7; }
+
+        /* Inputs & Buttons */
+        input[type="number"] { padding: 18px; font-size: 1.6em; width: 100%; text-align: center; border: 3px solid #ffe0b2; border-radius: 15px; margin: 25px 0; outline: none; background: #fff; color: var(--primary); font-family: 'Prompt', sans-serif; transition: 0.3s; }
+        input:focus { border-color: var(--primary); box-shadow: 0 0 0 5px rgba(255, 111, 0, 0.2); }
+
+        .btn { padding: 15px 35px; border: none; border-radius: 50px; font-size: 1.2em; font-weight: bold; cursor: pointer; transition: 0.3s; width: 100%; font-family: 'Prompt', sans-serif; text-transform: uppercase; letter-spacing: 1px; }
+        .btn-primary { background: linear-gradient(to right, var(--primary), #ef6c00); color: white; box-shadow: 0 5px 15px rgba(230, 81, 0, 0.3); }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(230, 81, 0, 0.4); }
+        .btn-nav-group { width: 100%; display: flex; justify-content: space-between; margin-top: auto; padding-top: 20px; }
+        .btn-sm { width: auto; min-width: 130px; padding: 12px 25px; font-size: 1em; background: #eceff1; color: #546e7a; }
+        .btn-sm:hover { background: #cfd8dc; color: #37474f; }
+
+        /* Certificate */
+        .cert-card { border: 6px double #333; padding: 40px 20px; margin-top: 10px; position: relative; background: white; width: 100%; text-align: center; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .watermark-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; opacity: 0.06; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; transform: rotate(-20deg) scale(1.3); }
+        .wm-item { margin: 40px; font-weight: bold; font-size: 18px; white-space: nowrap; color: #000; }
+        .cert-content { position: relative; z-index: 2; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="top-bar">
+        <div class="app-title">🍽️ Translation Kitchen</div>
+        <div id="userDisplay" class="user-badge">Login Required</div>
+    </div>
+
+    <div id="screen-login" class="screen active">
+        <div style="text-align: center; margin: auto; width: 100%;">
+            <div style="font-size: 7em; margin-bottom: 15px;">👩‍🍳</div>
+            <h1 style="color:var(--primary); margin:0; line-height:1.2;">ENGLISH TRANSLATION 2</h1>
+            <p style="color:#8d6e63; margin-top:10px; font-size:1.1em;">Unit 5: Context & Culture</p>
+            <div style="border-top:2px dashed #ffe0b2; width:60%; margin: 30px auto;"></div>
+            
+            <p style="font-size:1em; color:#666;">กรุณาระบุรหัสประจำตัวเชฟ</p>
+            <input type="number" id="inputID" placeholder="_ _ _ _ _" onkeypress="if(event.key === 'Enter') checkLogin()">
+            <br>
+            <button class="btn btn-primary" onclick="checkLogin()">เข้าครัวเริ่มเรียน</button>
+            <div style="margin-top: 50px; cursor: pointer; color: #cfd8dc; font-size: 0.8em;" onclick="adminReset()">[ System Reset ]</div>
+        </div>
+    </div>
+
+    <div id="screen-lesson" class="screen">
+        <div id="lesson-content" style="width: 100%;"></div>
+    </div>
+
+    <div id="screen-result" class="screen"></div>
+</div>
+
+<script>
+    // --- DATABASE ---
+    const students = {
+        "012345": { name: "คุณครูศรุตา จันทเกตุ", class: "Teacher", no: 99 },
+        "11456": { name: "นายวุฒิชัย ปาสา", class: "ม.6/3", no: 1 }, "11478": { name: "นายเจษฎา นุขุนทด", class: "ม.6/3", no: 2 }, "11490": { name: "นายสิรวิชญ์ คณาญาติ", class: "ม.6/3", no: 3 }, "11513": { name: "นายธนวัฒน์ ตรวจนอก", class: "ม.6/3", no: 4 }, "11516": { name: "นายปรเวช ประหูศรี", class: "ม.6/3", no: 5 }, "11519": { name: "นายรัฐพงศ์ พรมประดิษฐ์", class: "ม.6/3", no: 6 }, "11520": { name: "นายวารสาร สายศร", class: "ม.6/3", no: 7 }, "11574": { name: "นายกนกนันธ์ อำคาหล้า", class: "ม.6/3", no: 8 }, "11575": { name: "นายกฤษฎา แกมจินดา", class: "ม.6/3", no: 9 }, "11578": { name: "นายณัฐพล ปุราถาเน", class: "ม.6/3", no: 10 }, "11588": { name: "นายภาสิต พงศกุล", class: "ม.6/3", no: 11 }, "11918": { name: "นายคชาพล ครองยุติ", class: "ม.6/3", no: 12 }, "12471": { name: "นายเขมินทร์ หลาบหนองแสง", class: "ม.6/3", no: 13 }, "12472": { name: "นายณัฐวัฒน์ ด่านมณี", class: "ม.6/3", no: 14 }, "12775": { name: "นายสมเจตน์ พุทธสังข์", class: "ม.6/3", no: 16 }, "11493": { name: "นางสาวแก้วมณี ฉัตรแสนทวีสุข", class: "ม.6/3", no: 17 }, "11499": { name: "นางสาวพัชรพร ดารักษ์", class: "ม.6/3", no: 18 }, "11501": { name: "นางสาวเพ็ญพิชชา สีทอง", class: "ม.6/3", no: 19 }, "11533": { name: "นางสาวยุพารัตน์ สีแดง", class: "ม.6/3", no: 20 }, "11596": { name: "นางสาวทิพวรรณ บุญคุ่ย", class: "ม.6/3", no: 21 }, "11628": { name: "นางสาวกมลเนตร ฤทธิเดช", class: "ม.6/3", no: 22 }, "11632": { name: "นางสาวทิพรัตน์ ร่มรื่น", class: "ม.6/3", no: 23 }, "12473": { name: "นางสาวชนาภา นาชัยภูมิ", class: "ม.6/3", no: 24 }, "12474": { name: "นางสาวณัฐวิภา จันสำรวม", class: "ม.6/3", no: 25 }, "12476": { name: "นางสาววรัญญามะลิซ้อน", class: "ม.6/3", no: 26 },
+        "11484": { name: "นายธีรติ ประหูศรี", class: "ม.6/4", no: 1 }, "11518": { name: "นายภูมิพัฒณ์ สีนวล", class: "ม.6/4", no: 2 }, "11523": { name: "นายอนันต์ชัย พันชำนาญ", class: "ม.6/4", no: 3 }, "11582": { name: "นายนิคม ตราผักแว่น", class: "ม.6/4", no: 4 }, "11618": { name: "นายพีรพัฒน์ ไก่แก้ว", class: "ม.6/4", no: 5 }, "11624": { name: "นายอธิชา พลจอหอ", class: "ม.6/4", no: 6 }, "11674": { name: "นายรัตภูมิ แก่งกระโทก", class: "ม.6/4", no: 7 }, "11957": { name: "นายนิพิฐพนท์ ดาศรี", class: "ม.6/4", no: 8 }, "12228": { name: "นายภูริพัทธ์ เปี่ยมเจริญ", class: "ม.6/4", no: 9 }, "12479": { name: "นายทิฐินันท์ จาดนอก", class: "ม.6/4", no: 10 }, "12480": { name: "นายสุทธินนท์ สุทธิเดช", class: "ม.6/4", no: 11 }, "11465": { name: "นางสาวภัทรภรณ์ นาควัน", class: "ม.6/4", no: 12 }, "11505": { name: "นางสาววิยะฎา อุตรี", class: "ม.6/4", no: 13 }, "11538": { name: "นางสาววีระตา สืบสุนทร", class: "ม.6/4", no: 14 }, "11567": { name: "นางสาวสลิลทิพย์ เจริญดง", class: "ม.6/4", no: 15 }, "11568": { name: "นางสาวสุชาดา อนันต์นิล", class: "ม.6/4", no: 16 }, "11569": { name: "นางสาวสุพิชฌาย์ กำเหนิด", class: "ม.6/4", no: 17 }, "11593": { name: "นางสาวกมลรัตน์ พืชนะผล", class: "ม.6/4", no: 18 }, "11604": { name: "นางสาวอรวินท์ สุดสังข์", class: "ม.6/4", no: 19 }, "11671": { name: "นางสาวอิมวา แสนขวา", class: "ม.6/4", no: 20 }, "11949": { name: "นางสาวภัทรณนิดา กุลชัย", class: "ม.6/4", no: 21 }, "12481": { name: "นางสาวรุ้งลาวัลย์ สายสังข์", class: "ม.6/4", no: 22 }, "12488": { name: "นางสาวธัญรัตน์ แตงรอด", class: "ม.6/4", no: 23 }, "12778": { name: "นางสาวอภิญญา งามสม", class: "ม.6/4", no: 24 }
+    };
+
+    let currentUser = null;
+    let slideIndex = 0;
+    let quizScore = 0;
+
+    // --- QUESTION POOL (25 Items) ---
+    const questionPool = [
+        { q: "หัวใจสำคัญของบทนี้คือประโยคที่ว่า?", choices: ["Language is Culture", "Translation is Easy", "English is Fun"], ans: "Language is Culture" },
+        { q: "การแปล 'Pad Thai' เป็น 'ผัดไทย' เรียกว่าการแปลแบบใด?", choices: ["ทับศัพท์ (Transliteration)", "บัญญัติศัพท์ (Coinage)", "แปลเอาความ (Sense)"], ans: "ทับศัพท์ (Transliteration)" },
+        { q: "ถ้าแปล 'Computer' ว่า 'คณิตกรณ์' เรียกว่า?", choices: ["บัญญัติศัพท์", "ทับศัพท์", "แปลตรงตัว"], ans: "บัญญัติศัพท์" },
+        { q: "ข้อใด *ไม่ควร* ใช้วิธีทับศัพท์?", choices: ["ชื่ออาหารท้องถิ่น", "ชื่อเฉพาะบุคคล", "คำกริยาทั่วไป (เช่น Eat, Walk)"], ans: "คำกริยาทั่วไป (เช่น Eat, Walk)" },
+        { q: "เมนู 'Green Curry' คืออาหารชนิดใด?", choices: ["แกงเขียวหวาน", "แกงกะหรี่สีเขียว", "ผัดผักสีเขียว"], ans: "แกงเขียวหวาน" },
+        { q: "'Som Tum' ควรแปลเป็นภาษาอังกฤษว่าอย่างไรให้ฝรั่งเข้าใจที่สุด?", choices: ["Papaya Salad", "Sour Mix", "Thai Mix"], ans: "Papaya Salad" },
+        { q: "คำว่า 'Mae' (แม่) ในบริบท 'แม่ค้า' ควรแปลว่า?", choices: ["Mother", "Vendor / Seller", "Mom"], ans: "Vendor / Seller" },
+        { q: "ถ้าแปลข่าว (News) ควรใช้ภาษาระดับใด?", choices: ["Formal (ทางการ)", "Informal (ไม่ทางการ)", "Slang (สแลง)"], ans: "Formal (ทางการ)" },
+        { q: "ถ้าแปลแชทเพื่อน (Chat) ควรใช้ภาษาระดับใด?", choices: ["Informal (กันเอง)", "Academic (วิชาการ)", "Formal (ทางการ)"], ans: "Informal (กันเอง)" },
+        { q: "'Son-in-law Eggs' เป็นชื่อเล่นของเมนูใด?", choices: ["ไข่ลูกเขย", "ไข่เจียว", "ไข่ดาว"], ans: "ไข่ลูกเขย" },
+        { q: "'Basil Pork' ควรเขียนให้ถูกต้องว่า?", choices: ["Stir-fried Pork with Basil", "Basil hit pig", "Pork Basil"], ans: "Stir-fried Pork with Basil" },
+        { q: "'Bananas in Coconut Milk' คือขนมอะไร?", choices: ["กล้วยบวชชี", "กล้วยทอด", "กล้วยปิ้ง"], ans: "กล้วยบวชชี" },
+        { q: "คำว่า 'Residence' (ที่พำนัก) เป็นภาษาแบบใด?", choices: ["Formal", "Informal", "Rude"], ans: "Formal" },
+        { q: "คำว่า 'Home' (บ้าน) เป็นภาษาแบบใด?", choices: ["General/Informal", "Academic", "Legal"], ans: "General/Informal" },
+        { q: "'Deep fried dough stick' คืออะไร?", choices: ["ปาท่องโก๋", "โดนัท", "ขนมปังทอด"], ans: "ปาท่องโก๋" },
+        { q: "'Water mimosa' คือผักอะไร?", choices: ["ผักกระเฉด", "ผักบุ้ง", "ผักกาด"], ans: "ผักกระเฉด" },
+        { q: "การแปลชื่อวัด 'Wat Arun' ควรแปลแบบใด?", choices: ["ทับศัพท์ (Wat Arun)", "แปลความหมาย (Temple of Dawn)", "ใช้ทั้งคู่คู่กัน"], ans: "ใช้ทั้งคู่คู่กัน" },
+        { q: "'River Prawn' คือกุ้งอะไร?", choices: ["กุ้งแม่น้ำ", "กุ้งฝอย", "กุ้งแห้ง"], ans: "กุ้งแม่น้ำ" },
+        { q: "'Glutinous Rice' คือข้าวอะไร?", choices: ["ข้าวเหนียว", "ข้าวสวย", "ข้าวต้ม"], ans: "ข้าวเหนียว" },
+        { q: "คำว่า 'To consume' (บริโภค) ใช้ในบริบทใด?", choices: ["ทางการ/วิชาการ", "คุยกับเพื่อน", "คุยกับเด็ก"], ans: "ทางการ/วิชาการ" },
+        { q: "คำว่า 'To eat' (กิน) ใช้ในบริบทใด?", choices: ["ทั่วไป", "กฎหมาย", "พิธีการ"], ans: "ทั่วไป" },
+        { q: "'Crispy Pork' คือ?", choices: ["หมูกรอบ", "หมูแดดเดียว", "หมูหยอง"], ans: "หมูกรอบ" },
+        { q: "ทำไมเราไม่แปล 'Tom Yum Kung' ว่า 'Boiled Mix Shrimp'?", choices: ["เพราะเป็นชื่อเฉพาะทางวัฒนธรรม", "เพราะฝรั่งอ่านไม่ออก", "เพราะคำศัพท์ยากเกินไป"], ans: "เพราะเป็นชื่อเฉพาะทางวัฒนธรรม" },
+        { q: "'Senior / Junior' ใช้แทนคำเรียกญาติแบบไทยว่า?", choices: ["พี่ / น้อง (ในที่ทำงาน/รร.)", "ลุง / ป้า", "ปู่ / ย่า"], ans: "พี่ / น้อง (ในที่ทำงาน/รร.)" },
+        { q: "ประโยค 'C U l8r' (See you later) พบได้ที่ไหน?", choices: ["Text Message (แชท)", "Business Email (อีเมลธุรกิจ)", "News Article (ข่าว/บทความ)"], ans: "Text Message (แชท)" }
+    ];
+
+    // --- CONTENT SLIDES (Intensive) ---
+    const baseSlides = [
+        // 0. Intro
+        { type: "intro", title: "Welcome to Translation Kitchen! 👩‍🍳", text: "ยินดีต้อนรับสู่ครัวนักแปลค่ะ!\nวันนี้เราจะมาฝึกฝนการปรุงรสคำศัพท์ให้เข้มข้น\n\nConcept: \"Language is Culture\"\nภาษาคือวัฒนธรรม แปลผิด...รสชาติเปลี่ยน!\n\nเป้าหมายภารกิจ:\n1. แยกแยะ ทับศัพท์ vs บัญญัติศัพท์\n2. แก้เมนูอาหารที่แปลผิด\n3. เลือกระดับภาษา (Formal/Informal)" },
+        
+        // --- SECTION 1: Transliteration ---
+        { type: "read", title: "Dish 1: ทับศัพท์ vs บัญญัติศัพท์", html: `
+            <div class="recipe-card">
+                <span class="recipe-title">🧂 Transliteration (ทับศัพท์)</span>
+                คือการถ่ายเสียงจากภาษาหนึ่งสู่อีกภาษา เหมาะกับ:<br>
+                - ชื่อเฉพาะ (Facebook, YouTube)<br>
+                - ชื่ออาหาร (Pad Thai, Tom Yum)<br>
+                - คำที่แพร่หลายแล้ว (Computer, Internet)
+            </div>
+            <div class="recipe-card">
+                <span class="recipe-title">📜 Coined Words (ศัพท์บัญญัติ)</span>
+                คือการสร้างคำไทยขึ้นมาแทน มักใช้ในเอกสารราชการ เช่น:<br>
+                - Globalization = โลกาภิวัตน์<br>
+                - Vision = วิสัยทัศน์
+            </div>` 
+        },
+        // Activity 1: Flip Cards (Fixed & Added Translation)
+        { type: "cards", title: "Activity: Vocabulary Flashcards", desc: "แตะที่การ์ดเพื่อดูประเภทของคำศัพท์", items: [
+            { front: "Pad Thai 🍜", back: "ผัดไทย<br><small>(ทับศัพท์ - ชื่อเฉพาะ)</small>" },
+            { front: "Vision 👁️", back: "วิสัยทัศน์<br><small>(ศัพท์บัญญัติ)</small>" },
+            { front: "Tuk-tuk 🛺", back: "รถตุ๊กตุ๊ก<br><small>(ทับศัพท์ - เอกลักษณ์)</small>" },
+            { front: "Software 💻", back: "ซอฟต์แวร์<br><small>(ทับศัพท์ - นิยมใช้)</small>" }
+        ]},
+
+        // --- SECTION 2: Cultural Words ---
+        { type: "read", title: "Dish 2: Menu Makeover 🍲", html: `<p>อาหารและสถานที่ สะท้อนวัฒนธรรม ระวังการแปลตรงตัว!</p>
+            <div class="recipe-card" style="background:#e8f5e9; border-left-color:#2e7d32;">
+                <span class="recipe-title">✅ สิ่งที่ควรทำ</span>
+                ใช้ชื่อทับศัพท์ + คำอธิบาย<br>
+                เช่น <b>Som Tum</b> - ส้มตำ (Spicy Papaya Salad)
+            </div>
+            <div class="recipe-card" style="background:#ffebee; border-left-color:#c62828;">
+                <span class="recipe-title">❌ สิ่งที่ห้ามทำ</span>
+                แปลตรงตัวจนความหมายเพี้ยน<br>
+                เช่น <b>Shrimp in the river</b> (กุ้งแม่น้ำ) -> ผิด! ต้องใช้ <b>River Prawn</b>
+            </div>` },
+        
+        // Activity 2: Memory Match
+        { type: "memory", title: "Activity: Food Matching", desc: "จับคู่ชื่ออาหารไทยกับคำแปลภาษาอังกฤษที่ถูกต้อง", 
+          pairs: [
+            {t:"ข้าวเหนียว", m:"Glutinous Rice"}, {t:"ปาท่องโก๋", m:"Deep-fried Dough"},
+            {t:"ผักกระเฉด", m:"Water Mimosa"}, {t:"แกงเขียวหวาน", m:"Green Curry"}
+          ] 
+        },
+        
+        // Activity 3: Fact Check (Fixed Alert)
+        { type: "true-false", title: "Quick Check", q: "ชื่ออาหารไทยที่เป็นเอกลักษณ์ เช่น 'ส้มตำ' ควรแปลทับศัพท์ว่า 'Som Tum' ดีที่สุด?", ans: true, reason: "เพราะเป็นชื่อเฉพาะทางวัฒนธรรมที่เป็นเอกลักษณ์ (แต่อาจวงเล็บขยายความว่า Papaya Salad ได้)" },
+
+        // --- SECTION 3: Register ---
+        { type: "read", title: "Dish 3: ระดับภาษา (Register)", html: `<p>เลือกคำให้ถูกกาลเทศะ เหมือนเลือกจานใส่อาหาร</p>
+            <table style="width:100%; border-collapse:collapse; margin-top:10px; background:white; border-radius:10px; overflow:hidden;">
+                <tr style="background:#ffcc80;"><th style="padding:15px;">Informal (เพื่อน/แชท)</th><th style="padding:15px;">Formal (ข่าว/งาน)</th></tr>
+                <tr><td style="padding:15px; border-bottom:1px solid #eee;">Home (บ้าน)</td><td style="padding:15px; border-bottom:1px solid #eee;">Residence (ที่พำนัก)</td></tr>
+                <tr><td style="padding:15px; border-bottom:1px solid #eee;">Eat (กิน)</td><td style="padding:15px; border-bottom:1px solid #eee;">Consume (บริโภค)</td></tr>
+                <tr><td style="padding:15px;">Ask (ถาม)</td><td style="padding:15px;">Inquire (สอบถาม)</td></tr>
+            </table>` },
+
+        // Activity 4: Level Sorter
+        { type: "level-game", title: "Activity: Cooking Class", 
+          q: "คำว่า 'Consuming alcohol' (การบริโภคแอลกอฮอล์) เหมาะกับสถานการณ์ใด?", 
+          options: ["คุยกับเพื่อน (Chat)", "ข่าว/ประกาศ (Formal)"], ans: "ข่าว/ประกาศ (Formal)" },
+
+        // --- SUMMARY SLIDE (Added as requested) ---
+        { type: "read", title: "Chef's Special Note 📝", html: `
+            <div class="recipe-card" style="border-left-color:var(--primary);">
+                <span class="recipe-title" style="color:var(--primary);">สรุปสูตรลับก่อนสอบ (Review)</span>
+                <ul style="padding-left: 20px; line-height: 1.8;">
+                    <li><b>ทับศัพท์:</b> ใช้กับชื่อเฉพาะ/อาหาร/คำใหม่ (Pad Thai, Facebook)</li>
+                    <li><b>ศัพท์บัญญัติ:</b> ใช้ทางการ/ราชการ (Vision = วิสัยทัศน์)</li>
+                    <li><b>อาหาร:</b> ห้ามแปลตรงตัว! (River Prawn ✅, Shrimp in river ❌)</li>
+                    <li><b>ระดับภาษา:</b> 
+                        <br>- Informal: คุยเล่น (Eat, Ask, Dad)
+                        <br>- Formal: ทางการ (Consume, Inquire, Father)
+                    </li>
+                </ul>
+            </div>
+            <p style="text-align:center; font-weight:bold; color:var(--text-main);">พร้อมแล้ว... ลุยข้อสอบกันเลย!</p>`
+        },
+
+        // --- FINAL QUIZ ---
+        { type: "quiz-intro", title: "Final Taste Test", html: `<div style="text-align:center; font-size:4em; margin-bottom:20px;">🍽️</div><p><b>แบบทดสอบวัดผล (10 ข้อ)</b></p><p></p><p class="recipe-card" style="text-align:center; border-left:none; border-top:5px solid var(--error); color:var(--error);"><b>⚠️ กติกาเชฟกระทะเหล็ก: ต้องได้ 10/10 เต็มเท่านั้น!</b></p>` }
+    ];
+
+    let currentSessionSlides = []; 
+
+    // --- UTILS ---
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    function generateQuizSet() {
+        const shuffledPool = shuffleArray([...questionPool]);
+        const selectedQuestions = shuffledPool.slice(0, 10);
+        return selectedQuestions.map(qObj => {
+            let opts = shuffleArray([...qObj.choices]);
+            const correctIdx = opts.indexOf(qObj.ans);
+            return { type: "quiz", q: qObj.q, options: opts, ans: correctIdx };
+        });
+    }
+
+    // --- LOGIC ---
+    function checkLogin() {
+        const id = document.getElementById('inputID').value.trim();
+        if (students[id]) {
+            currentUser = students[id];
+            currentUser.id = id;
+            document.getElementById('userDisplay').innerText = `Chef: ${currentUser.name}`;
+            document.getElementById('screen-login').classList.remove('active');
+            
+            const randomQuizzes = generateQuizSet();
+            currentSessionSlides = [...baseSlides, ...randomQuizzes];
+            slideIndex = 0;
+            renderSlide();
+        } else { alert("⚠️ ไม่พบรหัสเชฟในระบบค่ะ"); }
+    }
+
+    function renderSlide() {
+        document.getElementById('screen-lesson').innerHTML = ""; 
+        document.getElementById('screen-lesson').style.display = "none";
+        document.getElementById('screen-result').innerHTML = ""; 
+        document.getElementById('screen-result').style.display = "none";
+
+        if (slideIndex >= currentSessionSlides.length) { showResult(); return; }
+
+        const s = currentSessionSlides[slideIndex];
+        const screen = document.getElementById('screen-lesson');
+        screen.style.display = "flex"; 
+        screen.classList.add('active');
+
+        if (s.type === 'quiz-intro') quizScore = 0;
+
+        let html = `<h2>${s.title || "Question " + (slideIndex - baseSlides.length + 1)}</h2>`;
+
+        if (s.type === 'intro') {
+            html += `<p style="white-space: pre-line;">${s.text}</p>`;
+            html += renderNav(true);
+        }
+        else if (s.type === 'read' || s.type === 'quiz-intro') {
+            html += `${s.html}`;
+            html += renderNav(true);
+        }
+        else if (s.type === 'cards') {
+            html += `<p class="instruction">${s.desc}</p><div class="card-grid">`;
+            s.items.forEach(item => {
+                html += `<div class="flip-card" onclick="this.classList.toggle('flipped')"><div class="flip-card-inner"><div class="flip-card-front">${item.front}<div class="tap-hint">แตะเพื่อพลิก</div></div><div class="flip-card-back">${item.back}</div></div></div>`;
+            });
+            html += `</div>`;
+            html += renderNav(true);
+        }
+        else if (s.type === 'memory') {
+            html += `<p class="instruction">${s.desc}</p><div class="memory-grid" id="mem-grid"></div>`;
+        }
+        else if (s.type === 'true-false') {
+            html += `<div class="recipe-card" style="text-align:center; font-size:1.2em; font-weight:bold;">"${s.q}"</div>`;
+            html += `<div class="btn-nav-group" id="tf-opts"></div>`;
+        }
+        else if (s.type === 'menu-game') {
+            html += `<div class="recipe-card" style="text-align:center;">
+                        <span style="font-size:1.5em; display:block; margin-bottom:10px;">🇹🇭 ${s.thai}</span>
+                        <span style="color:var(--error); text-decoration:line-through;">❌ ${s.bad}</span>
+                     </div>
+                     <p class="instruction">เลือกคำแปลที่ถูกต้อง:</p>
+                     <div class="menu-list" id="menu-opts"></div>`;
+        }
+        else if (s.type === 'level-game') {
+            html += `<p class="instruction">${s.q}</p><div class="menu-list" id="level-opts"></div>`;
+        }
+        else if (s.type === 'quiz') {
+            html += `<div class="recipe-card" style="font-weight:bold; font-size:1.3em;">${s.q}</div><div id="quiz-options"></div>`;
+        }
+
+        screen.innerHTML = `<div style="width:100%;">${html}</div>`;
+
+        if (s.type === 'memory') initMemory(s);
+        if (s.type === 'true-false') initTrueFalse(s);
+        if (s.type === 'menu-game') initMenuGame(s);
+        if (s.type === 'level-game') initLevelGame(s);
+        if (s.type === 'quiz') initQuiz(s);
+    }
+
+    function renderNav(showBack) {
+        let backBtn = (showBack && slideIndex > 0) ? `<button class="btn btn-sm" onclick="prevSlide()">❮ ย้อนกลับ</button>` : `<div></div>`;
+        return `<div class="btn-nav-group">${backBtn}<button class="btn btn-sm btn-primary" onclick="nextSlide()">ไปต่อ ❯</button></div>`;
+    }
+
+    function nextSlide() { slideIndex++; renderSlide(); }
+    function prevSlide() { slideIndex--; renderSlide(); }
+
+    // --- GAME LOGIC ---
+    
+    // 1. Memory Game
+    function initMemory(s) {
+        const grid = document.getElementById('mem-grid');
+        let items = [];
+        s.pairs.forEach((p, i) => {
+            items.push({ id: i, val: p.t, type: 'text' });
+            items.push({ id: i, val: p.m, type: 'meaning' });
+        });
+        shuffleArray(items).forEach(item => {
+            let card = document.createElement('div');
+            card.className = 'mem-card';
+            card.innerText = "?";
+            card.onclick = () => flipMemCard(card, item);
+            grid.appendChild(card);
+        });
+    }
+    let flippedCards = [], matchedCount = 0;
+    function flipMemCard(el, item) {
+        if (el.classList.contains('flipped') || flippedCards.length >= 2) return;
+        el.classList.add('flipped');
+        el.innerText = item.val;
+        flippedCards.push({ el, item });
+        if (flippedCards.length === 2) {
+            if (flippedCards[0].item.id === flippedCards[1].item.id) {
+                flippedCards.forEach(c => c.el.classList.add('matched'));
+                flippedCards = []; matchedCount++;
+                if (matchedCount === 4) setTimeout(() => { alert("เก่งมาก! จับคู่ครบแล้วค่ะ"); nextSlide(); }, 500);
+            } else {
+                setTimeout(() => {
+                    flippedCards.forEach(c => { c.el.classList.remove('flipped'); c.el.innerText = "?"; });
+                    flippedCards = [];
+                }, 1000);
+            }
+        }
+    }
+
+    // 2. True/False
+    function initTrueFalse(s) {
+        const container = document.getElementById('tf-opts');
+        const btnTrue = document.createElement('button');
+        btnTrue.className = 'btn btn-primary'; btnTrue.style.background = "#66bb6a"; btnTrue.innerText = "TRUE (ใช่)";
+        btnTrue.onclick = () => checkTF(true, s.ans, s.reason);
+        
+        const btnFalse = document.createElement('button');
+        btnFalse.className = 'btn btn-primary'; btnFalse.style.background = "#ef5350"; btnFalse.innerText = "FALSE (ไม่ใช่)";
+        btnFalse.onclick = () => checkTF(false, s.ans, s.reason);
+
+        container.appendChild(btnTrue); container.appendChild(btnFalse);
+    }
+    function checkTF(choice, ans, reason) {
+        if (choice === ans) { alert(`🎉 ถูกต้องค่ะ!\n${reason}`); nextSlide(); }
+        else { alert(`❌ ผิดค่ะ! จริงๆ แล้ว...\n${reason}`); }
+    }
+
+    // 3. Menu Game
+    function initMenuGame(s) {
+        const area = document.getElementById('menu-opts');
+        let choices = shuffleArray([...s.options]);
+        choices.forEach(txt => {
+            let btn = document.createElement('div');
+            btn.className = 'quiz-option'; btn.innerText = txt;
+            btn.onclick = () => {
+                if (txt === s.ans) { btn.classList.add('correct'); alert(`👨‍🍳 Excellent! ถูกต้องค่ะ`); nextSlide(); }
+                else { btn.classList.add('wrong'); alert("🍲 อุ๊ย! รสชาติยังแปลกๆ ลองใหม่นะคะ"); }
+            };
+            area.appendChild(btn);
+        });
+    }
+
+    // 3. Level Game
+    function initLevelGame(s) {
+        const area = document.getElementById('level-opts');
+        s.options.forEach(txt => {
+            let btn = document.createElement('div');
+            btn.className = 'quiz-option'; btn.innerText = txt;
+            btn.onclick = () => {
+                if (txt === s.ans) { btn.classList.add('correct'); alert("ถูกต้อง! เหมาะสมกับกาลเทศะค่ะ"); nextSlide(); }
+                else { btn.classList.add('wrong'); alert("ยังไม่เหมาะนะคะ ลองเลือกใหม่"); }
+            };
+            area.appendChild(btn);
+        });
+    }
+
+    // 4. Quiz
+    function initQuiz(s) {
+        const area = document.getElementById('quiz-options');
+        s.options.forEach((opt, idx) => {
+            let btn = document.createElement('div');
+            btn.className = 'quiz-option'; btn.innerText = opt;
+            btn.onclick = () => {
+                const all = document.querySelectorAll('.quiz-option'); all.forEach(b => b.classList.add('locked'));
+                if (idx === s.ans) { btn.classList.add('correct'); quizScore++; setTimeout(() => nextSlide(), 500); }
+                else { btn.classList.add('wrong'); all[s.ans].classList.add('correct'); setTimeout(() => nextSlide(), 1500); }
+            };
+            area.appendChild(btn);
+        });
+    }
+
+    function showResult() {
+        document.getElementById('screen-lesson').style.display = "none";
+        const resScreen = document.getElementById('screen-result');
+        resScreen.style.display = "flex";
+        const passed = (quizScore === 10);
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('th-TH');
+        const refCode = "U5-" + Math.random().toString(36).substr(2, 6).toUpperCase();
+
+        if (passed) {
+            resScreen.innerHTML = `
+                <h2 style="color:#2ecc71; margin-bottom: 20px;">Mission Complete!</h2>
+                <div class="cert-card" style="padding: 40px 20px; border: 5px double #333;">
+                    <div class="watermark-container" id="wm-area"></div>
+                    <div class="cert-content">
+                        <div style="font-family:'Prompt'; font-size:0.8em; letter-spacing:2px; color:#666; margin-bottom:10px;">CERTIFICATE OF COMPLETION</div>
+                        <h3 style="color:#333; font-size:1.8em; margin: 5px 0;">Translation Kitchen</h3>
+                        <p style="color:#555; margin-bottom: 5px;">มอบให้แก่</p>
+                        <div style="color:#e65100; font-size:1.8em; font-weight:bold; margin: 10px 0;">${currentUser.name}</div>
+                        <p style="color:#777; margin-bottom: 20px;">${currentUser.class} | No. ${currentUser.no}</p>
+                        <div style="font-size:3.5em; font-weight:bold; color:#333; line-height: 1;">10/10</div>
+                        <div style="color:#2ecc71; font-weight:bold; font-size: 0.9em; letter-spacing: 1px;">PERFECT SCORE</div>
+                    </div>
+                </div>
+                <p style="margin-top:20px; font-size:0.9em; color:#999;">📸 แคปหน้าจอนี้ส่งครูได้เลยค่ะ</p>
+                <button class="btn" style="background:#9e9e9e; color:white; width:100%; margin-top:10px;" onclick="location.reload()">ออกจากระบบ</button>
+            `;
+            const wm = document.getElementById('wm-area');
+            const txt = `${currentUser.id} ${currentUser.name}`;
+            for(let i=0; i<20; i++) { 
+                let s = document.createElement('div'); 
+                s.className = 'wm-item'; 
+                s.innerText = txt; 
+                wm.appendChild(s); 
+            }
+        } else {
+            resScreen.innerHTML = `
+                <div style="text-align:center; padding:40px; background:#ffebee; border:2px dashed var(--error); border-radius:15px; width:100%;">
+                    <div style="font-size:4em;">🍲</div>
+                    <h2 style="color:var(--error);">รสชาติยังไม่ผ่าน!</h2>
+                    <p style="font-size:1.4em; font-weight:bold;">Score: ${quizScore}/10</p>
+                    <p style="color:#666;">ต้องได้คะแนนเต็ม 10/10 เท่านั้นค่ะ<br>ลองกลับไปปรุงใหม่นะ!</p>
+                    <button class="btn btn-primary" onclick="restartQuiz()">ลองทำแบบทดสอบใหม่ ↺</button>
+                </div>
+            `;
+        }
+    }
+
+    function restartQuiz() {
+        quizScore = 0;
+        const newQuizzes = generateQuizSet();
+        currentSessionSlides = [...baseSlides, ...newQuizzes];
+        slideIndex = baseSlides.length - 1; 
+        renderSlide();
+    }
+
+    function adminReset() {
+        const targetSecret = "UGFsb2xpaXo="; 
+        let input = prompt("🔐 ADMIN ACCESS REQUIRED:");
+        try {
+            if (input && btoa(input) === targetSecret) { localStorage.clear(); alert("✅ SYSTEM RESET COMPLETE"); location.reload(); }
+            else if (input) { alert("❌ ACCESS DENIED"); }
+        } catch(e) { alert("❌ ERROR"); }
+    }
+</script>
+
+</body>
+</html>
